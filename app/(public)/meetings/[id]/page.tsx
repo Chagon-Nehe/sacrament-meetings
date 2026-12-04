@@ -15,7 +15,12 @@ interface MeetingPageProps {
 export async function generateMetadata({ params }: MeetingPageProps): Promise<Metadata> {
   const { id } = await params;
   const meeting = await fetchMeeting(id);
-  return { title: meeting ? `Program for ${formatShortDate(meeting.date)}` : 'Meeting not found' };
+  return {
+    title: meeting ? `Program for ${formatShortDate(meeting.date)}` : 'Meeting not found',
+    description: meeting
+      ? `View the sacrament meeting program for ${formatShortDate(meeting.date)}.`
+      : 'The requested sacrament meeting program could not be found.',
+  };
 }
 
 async function MeetingContent({ params }: MeetingPageProps) {

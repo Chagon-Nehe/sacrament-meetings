@@ -7,7 +7,10 @@ import { Pagination } from '@/components/Pagination';
 import { getMeetings, getMeetingsTotalPages } from '@/lib/meetings-db';
 import { getMostRecentSunday, toISODate } from '@/lib/dates';
 
-export const metadata: Metadata = { title: 'All programs' };
+export const metadata: Metadata = {
+  title: 'All programs',
+  description: 'Browse, search and manage planned sacrament meeting programs.',
+};
 
 export default async function MeetingsPage(props: {
   searchParams?: Promise<{ query?: string; page?: string }>;

@@ -1,5 +1,18 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Authentication setup
+
+The meeting management routes `/meetings/new` and `/meetings/[id]/edit` require sign-in.
+Create an account through `/register`. Accounts are stored in the Neon `users` table,
+which is created automatically when the first account is registered.
+
+Set these variables for session signing and database access:
+
+```text
+AUTH_SECRET=a-long-random-session-signing-secret
+DATABASE_URL=your-neon-postgres-url
+```
+
 ## Getting Started
 
 First, run the development server:

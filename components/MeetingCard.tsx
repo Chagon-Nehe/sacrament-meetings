@@ -1,8 +1,12 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
+import { cookies } from 'next/headers';
+import { connection } from 'next/server';
 import { deleteMeeting } from '@/lib/actions';
 import type { SacramentMeeting } from '@/lib/types';
 import { formatLongDate } from '@/lib/dates';
 import { meetingTypeLabel } from '@/lib/meeting-utils';
+import { SESSION_COOKIE, verifySession } from '@/lib/session';
 
 interface MeetingCardProps {
   meeting: SacramentMeeting;
@@ -49,20 +53,39 @@ export default function MeetingCard({ meeting, isCurrent = false }: MeetingCardP
           </div>
         </dl>
       </Link>
-      <div className='mt-4 flex-col items-center gap-4'>
-        <form action={deleteMeeting.bind(null, meeting.id)} className="mt-4">
+      <Suspense>
+        <MeetingCardActions meeting={meeting} />
+      </Suspense>
+    </article>
+  );
+}
+
+async function MeetingCardActions({ meeting }: MeetingCardProps) {
+  await connection();
+  const cookieStore = await cookies();
+  const isAuthenticated = verifySession(
+    cookieStore.get(SESSION_COOKIE)?.value,
+  );
+
+  if (!isAuthenticated) return null;
+
+  return (
+    <div className="mt-4 flex items-center gap-3">
+      <form action={deleteMeeting.bind(null, meeting.id)}>
         <button
           type="submit"
           aria-label={`Delete program for ${formatLongDate(meeting.date)}`}
-          className='inline-flex h-9 items-center justify-center rounded-md border border-red-200 bg-white px-3 text-sm font-medium leading-none text-red-600 shadow-sm transition-colors hover:border-red-300 hover:bg-red-50'
+          className="inline-flex h-9 items-center justify-center rounded-md border border-red-200 bg-white px-3 text-sm font-medium leading-none text-red-600 shadow-sm transition-colors hover:border-red-300 hover:bg-red-50"
         >
           Delete
         </button>
-        </form>
-        <Link href={`/meetings/${meeting.id}/edit`} className='inline-flex h-9 items-center justify-center rounded-md border border-slate-300 bg-white px-3 text-sm font-medium leading-none text-slate-700 shadow-sm transition-colors hover:bg-slate-50'>
+      </form>
+      <Link
+        href={`/meetings/${meeting.id}/edit`}
+        className="inline-flex h-9 items-center justify-center rounded-md border border-slate-300 bg-white px-3 text-sm font-medium leading-none text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
+      >
         Edit
-        </Link>
-      </div>  
-    </article>
+      </Link>
+    </div>
   );
 }

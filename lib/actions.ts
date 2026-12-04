@@ -9,6 +9,7 @@ import {
   updateMeetingInDb,
 } from './meetings-db';
 import type { MeetingFormState } from './meeting-form-state';
+import { requireAuthentication } from './auth-actions';
 
 const hymnNumber = z
   .string()
@@ -131,6 +132,7 @@ export async function createMeeting(
   _prevState: MeetingFormState,
   formData: FormData
 ): Promise<MeetingFormState> {
+  await requireAuthentication('/meetings/new');
   const validated = MeetingFormSchema.safeParse(extractRawFormData(formData));
 
   if (!validated.success) {
@@ -156,6 +158,7 @@ export async function updateMeeting(
   _prevState: MeetingFormState,
   formData: FormData
 ): Promise<MeetingFormState> {
+  await requireAuthentication(`/meetings/${id}/edit`);
   if (!Number.isInteger(id) || id <= 0) {
     return { message: 'Invalid meeting ID.' };
   }
@@ -185,6 +188,7 @@ export async function updateMeeting(
 }
 
 export async function deleteMeeting(id: number): Promise<void> {
+  await requireAuthentication(`/meetings/${id}`);
   if (!Number.isInteger(id) || id <= 0) {
     throw new Error('Invalid meeting ID.');
   }

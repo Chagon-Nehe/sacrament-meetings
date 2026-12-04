@@ -17,18 +17,30 @@ const sourceSerif = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
+  ),
   title: {
     default: 'Sacrament Meeting Planner',
     template: '%s | Sacrament Meeting Planner',
   },
   description: 'Plan, review and print sacrament meeting programs for your ward or branch.',
+  openGraph: {
+    title: 'Sacrament Meeting Planner',
+    description: 'Plan, review and print sacrament meeting programs for your ward or branch.',
+    images: ['/hero.svg'],
+  },
 };
 
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${publicSans.variable} ${sourceSerif.variable}`}>
-      <body className="flex min-h-screen flex-col">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${publicSans.variable} ${sourceSerif.variable}`}
+    >
+      <body suppressHydrationWarning className="flex min-h-screen flex-col">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2"
